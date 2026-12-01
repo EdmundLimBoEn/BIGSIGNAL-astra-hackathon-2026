@@ -33,7 +33,12 @@ class InputError extends Error {
   }
 }
 async function readBody(request: Request, signal: AbortSignal) {
-  if (!request.headers.get("content-type")?.startsWith("application/json"))
+  const mediaType = request.headers
+    .get("content-type")
+    ?.split(";", 1)[0]
+    ?.trim()
+    .toLowerCase();
+  if (mediaType !== "application/json")
     throw new InputError("Use application/json.", 415);
   const reader = request.body?.getReader();
   if (!reader) throw new InputError("A request body is required.");

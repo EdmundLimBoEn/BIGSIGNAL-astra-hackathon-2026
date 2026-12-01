@@ -41,6 +41,30 @@ function provider(): TutorProvider {
   };
 }
 describe("tutor API boundaries", () => {
+  it.each([
+    "application/json",
+    "application/json; charset=utf-8",
+    "Application/JSON",
+    "APPLICATION/JSON; charset=utf-8",
+  ])("accepts JSON media type %s", async (contentType) => {
+    const p = provider();
+    const h = createTutorHandler(config, p);
+    const response = await h(request("/chat", undefined, {
+      "content-type": contentType,
+    }));
+    expect(response.status).toBe(200);
+    expect(p.chat).toHaveBeenCalledOnce();
+  });
+  it("rejects unrelated media types with the existing 415 response", async () => {
+    const p = provider();
+    const h = createTutorHandler(config, p);
+    const response = await h(request("/chat", undefined, {
+      "content-type": "application/json-example",
+    }));
+    expect(response.status).toBe(415);
+    expect(await response.json()).toEqual({ error: "Use application/json." });
+    expect(p.chat).not.toHaveBeenCalled();
+  });
   it("reports configuration without keys and makes no provider calls", async () => {
     const p = provider();
     const handler = createTutorHandler({ ...config, apiKey: undefined }, p);
