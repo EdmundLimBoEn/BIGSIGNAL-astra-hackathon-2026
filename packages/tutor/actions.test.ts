@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { getLessonScenario } from "../../content/lessons";
 import { createDisasterNetwork, simulateLaboratory } from "../simulation/src";
 import { applyTutorAction, tutorActionJsonSchema } from "./actions";
-import type { TutorContext } from "./context";
+import { parseTutorContext, type TutorContext } from "./context";
 
 const lab = (): TutorContext => ({
   mode: "lab",
   scenario: getLessonScenario("what-is-radio"),
 });
-const network = (): TutorContext => ({
+const network = (): TutorContext => parseTutorContext({
   mode: "disaster",
   network: createDisasterNetwork("internet-gone"),
 });

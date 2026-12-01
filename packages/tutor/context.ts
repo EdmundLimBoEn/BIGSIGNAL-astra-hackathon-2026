@@ -1,4 +1,4 @@
-import type { Scenario } from "../contracts";
+import type { EnvironmentConfig, Scenario } from "../contracts";
 import {
   simulateLaboratory,
   simulateNetwork,
@@ -20,6 +20,92 @@ export interface TutorMessage {
   role: "user" | "assistant";
   content: string;
 }
+function supportedEnvironment(environment: EnvironmentConfig): EnvironmentConfig {
+  const base = {
+    temperatureK: environment.temperatureK,
+    externalNoiseDb: environment.externalNoiseDb,
+  };
+  switch (environment.model) {
+    case "free-space":
+      return { ...base, model: environment.model };
+    case "vhf-terrain":
+      return {
+        ...base,
+        model: environment.model,
+        effectiveEarthRadiusFactor: environment.effectiveEarthRadiusFactor,
+        ...(environment.obstruction && {
+          obstruction: {
+            fraction: environment.obstruction.fraction,
+            altitudeM: environment.obstruction.altitudeM,
+          },
+        }),
+      };
+    case "hf-skywave":
+      return {
+        ...base,
+        model: environment.model,
+        effectiveHeightM: environment.effectiveHeightM,
+        criticalFrequencyMHzDay: environment.criticalFrequencyMHzDay,
+        criticalFrequencyMHzNight: environment.criticalFrequencyMHzNight,
+        absorptionDbAt10MHzDay: environment.absorptionDbAt10MHzDay,
+        absorptionDbAt10MHzNight: environment.absorptionDbAt10MHzNight,
+        groundReflectionLossDb: environment.groundReflectionLossDb,
+        maxHops: environment.maxHops,
+      };
+  }
+}
+
+function supportedNetwork(network: NetworkScenario): NetworkScenario {
+  return {
+    timeUtcIso: network.timeUtcIso,
+    requiredMarginDb: network.requiredMarginDb,
+    requirement: network.requirement,
+    rootNodeId: network.rootNodeId,
+    targetRuntimeHours: network.targetRuntimeHours,
+    nodes: network.nodes.map((node) => ({
+      id: node.id,
+      label: node.label,
+      position: {
+        latitudeDeg: node.position.latitudeDeg,
+        longitudeDeg: node.position.longitudeDeg,
+        altitudeM: node.position.altitudeM,
+      },
+      antenna: {
+        id: node.antenna.id,
+        type: node.antenna.type,
+        gainDbi: node.antenna.gainDbi,
+        heightM: node.antenna.heightM,
+        polarization: node.antenna.polarization,
+      },
+      feedline: {
+        lengthM: node.feedline.lengthM,
+        lossDb: node.feedline.lossDb,
+      },
+      powerDbm: node.powerDbm,
+      bandwidthHz: node.bandwidthHz,
+      noiseFigureDb: node.noiseFigureDb,
+      battery: {
+        capacityWh: node.battery.capacityWh,
+        idleW: node.battery.idleW,
+        receiveW: node.battery.receiveW,
+        transmitCircuitW: node.battery.transmitCircuitW,
+        amplifierEfficiency: node.battery.amplifierEfficiency,
+        transmitDutyCycle: node.battery.transmitDutyCycle,
+        receiveDutyCycle: node.battery.receiveDutyCycle,
+        usableFraction: node.battery.usableFraction,
+      },
+    })),
+    links: network.links.map((link) => ({
+      id: link.id,
+      from: link.from,
+      to: link.to,
+      frequencyHz: link.frequencyHz,
+      modeId: link.modeId,
+      environment: supportedEnvironment(link.environment),
+    })),
+  };
+}
+
 export function parseTutorContext(input: unknown): TutorContext {
   if (!input || typeof input !== "object" || Array.isArray(input))
     throw new Error("Invalid learning context.");
@@ -45,7 +131,7 @@ export function parseTutorContext(input: unknown): TutorContext {
   }
   if (data.network !== undefined) {
     simulateNetwork(data.network as NetworkScenario);
-    context.network = structuredClone(data.network as NetworkScenario);
+    context.network = supportedNetwork(data.network as NetworkScenario);
   }
   return context;
 }
