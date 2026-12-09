@@ -388,7 +388,7 @@ function Product() {
         </button>
         <div className="header-actions">
           <span className="local-dot">No account needed</span>
-          <button onClick={() => input.current?.click()}>Open file ↗</button>
+          <button onClick={() => input.current?.click()}>Open file <span className="open-file-arrow" aria-hidden="true">↗</span></button>
         </div>
       </header>
       <nav className="primary-nav" aria-label="Main navigation">
@@ -453,7 +453,7 @@ function Product() {
                 className="primary"
                 onClick={() => navigate("tsunami")}
               >
-                Enter the hospital mission ↗
+                Enter the hospital mission
               </button>
               <button
                 className="text-button"
@@ -474,9 +474,9 @@ function Product() {
           <section className="mission-launchpad" aria-labelledby="choose-experience">
             <div className="launchpad-heading"><div><span className="eyebrow">ONE IDEA, MANY WAYS TO EXPLORE</span><h2 id="choose-experience">Start with a human connection.</h2></div><p>Choose a story. Change one thing. See why it matters.</p></div>
             <div className="launchpad-cards">
-              <button data-color="teal" onClick={() => openLesson(lessons[0])}><span className="launchpad-icon" aria-hidden="true">≋</span><small>START HERE · GUIDED</small><h3>Make your first connection</h3><p>Two radios and a simple question: will the message get through?</p><span className="launchpad-link">Learn the basics <span aria-hidden="true">↗</span></span></button>
-              <button data-color="amber" onClick={() => navigate("tsunami")}><span className="launchpad-icon" aria-hidden="true">♡</span><small>A HUMAN STORY · HOSPITAL RADIO</small><h3>Help a message reach home</h3><p>Phones are down. A hospital operator needs to reach a relief hub.</p><span className="launchpad-link">When phones fail <span aria-hidden="true">↗</span></span></button>
-              <button data-color="blue" onClick={() => navigate("lab")}><span className="launchpad-icon" aria-hidden="true">◎</span><small>YOUR EXPERIMENT · OPEN LAB</small><h3>See what changes the signal</h3><p>Explore the map, tune a radio, and inspect the reason behind each result.</p><span className="launchpad-link">Explore the radio lab <span aria-hidden="true">↗</span></span></button>
+              <button data-color="teal" onClick={() => openLesson(lessons[0])}><span className="launchpad-icon" aria-hidden="true">≋</span><small><span>START HERE</span>{" "}<span>GUIDED</span></small><h3>Make your first connection</h3><p>Two radios and a simple question: will the message get through?</p><span className="launchpad-link">Learn the basics</span></button>
+              <button data-color="amber" onClick={() => navigate("tsunami")}><span className="launchpad-icon" aria-hidden="true">♡</span><small><span>A HUMAN STORY</span>{" "}<span>HOSPITAL RADIO</span></small><h3>Help a message reach home</h3><p>Phones are down. A hospital operator needs to reach a relief hub.</p><span className="launchpad-link">When phones fail</span></button>
+              <button data-color="blue" onClick={() => navigate("lab")}><span className="launchpad-icon" aria-hidden="true">◎</span><small><span>YOUR EXPERIMENT</span>{" "}<span>OPEN LAB</span></small><h3>See what changes the signal</h3><p>Explore the map, tune a radio, and inspect the reason behind each result.</p><span className="launchpad-link">Explore the radio lab</span></button>
             </div>
             <div className="explain-strip"><span>EXPLAIN IT TO ANYONE</span><p>“We send a message. The world gets in the way. Let's change the setup and see if it arrives.”</p></div>
           </section>
